@@ -1,0 +1,19 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3D5A45"/>
+      <stop offset="100%" stop-color="#87A98B"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g3)"/>
+  <circle cx="80" cy="70" r="5" fill="#FFF7E2" opacity="0.55"/>
+  <circle cx="325" cy="95" r="7" fill="#FFF7E2" opacity="0.45"/>
+  <circle cx="115" cy="310" r="4" fill="#FFF7E2" opacity="0.5"/>
+  <circle cx="300" cy="320" r="6" fill="#FFF7E2" opacity="0.4"/>
+  <rect x="132" y="128" width="136" height="96" rx="18" fill="none" stroke="#FFF7E2" stroke-width="6" opacity="0.85"/>
+  <circle cx="200" cy="176" r="24" fill="none" stroke="#FFF7E2" stroke-width="6" opacity="0.85"/>
+  <circle cx="242" cy="150" r="6" fill="#FFF7E2" opacity="0.85"/>
+  <text x="200" y="274" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#FFF7E2">Photo 3</text>
+  <text x="200" y="308" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#FFF7E2" opacity="0.85">Holiday Memory #3</text>
+  <text x="200" y="346" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#FFF7E2" opacity="0.65">Swap in public/photos/polaroid-3</text>
+</svg>
