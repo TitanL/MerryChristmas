@@ -30,7 +30,6 @@ interface Snowflake {
 
 const FAIRY_LIGHTS = [
   { left: 4.0, top: 8.0, delay: 0.0 },
-  { left: 7.4, top: 6.2, delay: 0.6 },
   { left: 10.6, top: 4.5, delay: 1.2 },
   { left: 14.3, top: 2.3, delay: 0.3 },
   { left: 21.8, top: 1.8, delay: 1.5 },
@@ -38,7 +37,6 @@ const FAIRY_LIGHTS = [
   { left: 30.8, top: 6.6, delay: 0.2 },
   { left: 35.8, top: 6.3, delay: 1.1 },
   { left: 40.3, top: 4.0, delay: 0.5 },
-  { left: 2.1, top: 16.5, delay: 1.4 },
   { left: 32.3, top: 23.0, delay: 0.7 },
 ];
 
@@ -54,21 +52,23 @@ export function CozyRoomStage({
   onClickEnvelope,
 }: CozyRoomStageProps) {
   const snowflakes = useMemo<Snowflake[]>(() => {
+    const hash = (n: number) => {
+      const x = Math.sin(n) * 43758.5453123;
+      return x - Math.floor(x);
+    };
     const flakes: Snowflake[] = [];
-    for (let i = 0; i < 34; i++) {
-      // Deterministic pseudo-random distribution so flakes look organic without re-seeding
-      const seed = (i * 9301 + 49297) % 233280;
-      const r1 = seed / 233280;
-      const r2 = ((i * 4253 + 17389) % 233280) / 233280;
-      const r3 = ((i * 7919 + 31337) % 233280) / 233280;
+    for (let i = 0; i < 18; i++) {
+      const r1 = hash(i * 127.1 + 311.7);
+      const r2 = hash(i * 269.5 + 183.3);
+      const r3 = hash(i * 419.2 + 71.9);
       flakes.push({
         id: i,
-        leftPct: r1 * 100,
-        sizePx: 2.5 + r2 * 4.5,
-        durationSec: 5.5 + r3 * 6.5,
-        delaySec: -(r2 * 10),
-        driftPx: (r1 - 0.5) * 24,
-        opacity: 0.45 + r3 * 0.45,
+        leftPct: 4 + r1 * 92,
+        sizePx: 2.8 + r2 * 3.8,
+        durationSec: 6 + r3 * 6.5,
+        delaySec: -(r2 * 12),
+        driftPx: (r3 - 0.5) * 22,
+        opacity: 0.48 + r1 * 0.42,
       });
     }
     return flakes;
@@ -78,13 +78,18 @@ export function CozyRoomStage({
   const isInteractiveHub = cameraMode === 'hub';
 
   return (
-    <div className={`room-stage room-stage--${cameraMode}`}>
+    <div
+      className={`room-stage room-stage--${cameraMode} ${
+        !isInteractiveHub ? 'room-stage--ambient-paused' : ''
+      }`}
+    >
       {/* Base 16:9 Cozy Illustrated Room */}
       <img
         src={assetUrl('assets/room-backdrop.jpg')}
         alt="Cozy Christmas room with snowy window, IKEA LUSTIGT shelf, desk, and fireplace"
         className="room-stage__backdrop"
         draggable={false}
+        decoding="async"
       />
 
       {/* Animated Falling Snow Masked Strictly Inside Left Window Glass */}
@@ -104,12 +109,11 @@ export function CozyRoomStage({
             }}
           />
         ))}
-        {/* Subtle wooden crossbars mask so snowflakes pass BEHIND the window mullions */}
         <div className="room-window-mullion-v" />
         <div className="room-window-mullion-h" />
       </div>
 
-      {/* Warm Ambient Lighting Overlays: Fireplace Flicker, Lamp Halo, Fairy Twinkle */}
+      {/* Lightweight GPU-Composited Ambient Lighting Overlays (opacity-only!) */}
       <div className="room-fireplace-glow" aria-hidden="true" />
       <div className="room-lamp-glow" aria-hidden="true" />
       <div className="room-fairy-lights" aria-hidden="true">
@@ -155,11 +159,14 @@ export function CozyRoomStage({
               aria-label={`View ${item.name} and Polaroid photo`}
               title={`Click to admire ${item.name}`}
             >
+              {/* GPU-composited phosphorescent glow-in-the-dark aura behind Smiski */}
+              <span className="shelf-pair__glow" aria-hidden="true" />
               <img
                 src={assetUrl(item.sprites.front)}
                 alt={item.name}
                 className="shelf-pair__smiski"
                 draggable={false}
+                decoding="async"
               />
               <PolaroidCard
                 image={item.polaroid.image}
@@ -172,9 +179,9 @@ export function CozyRoomStage({
         })}
       </div>
 
-      {/* Center Desk Surface Layer: Display Box + Sliding Reveal of Red Envelope */}
+      {/* Center Desk Surface Layer: Scaled Display Box + Sliding Reveal of Red Envelope */}
       <div className="room-desk-layer">
-        {/* Red Envelope Revealed Underneath / Beside the Sliding Display Box */}
+        {/* Red Envelope Revealed Beside the Sliding Display Box */}
         <button
           type="button"
           className={`desk-envelope ${envelopeRevealed ? 'desk-envelope--visible' : ''}`}
@@ -195,10 +202,11 @@ export function CozyRoomStage({
             alt="Red Christmas envelope"
             className="desk-envelope__img"
             draggable={false}
+            decoding="async"
           />
         </button>
 
-        {/* Display Box on Desk (slides left when all 6 boxes are opened!) */}
+        {/* Compact Display Box on Desk (stays 100% below the shelf even when slid left!) */}
         {showDeskDisplayBox && (
           <div
             className={`desk-display-wrap ${
@@ -223,7 +231,7 @@ export function CozyRoomStage({
         )}
       </div>
 
-      {/* Soft Warm Dimming Curtain When Focal Overlays Are Active */}
+      {/* Lightweight GPU Warm Dim Scrim (zero backdrop-filter blur overhead!) */}
       <div
         className={`room-dim-scrim ${
           cameraMode === 'focus-overlay'

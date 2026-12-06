@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import { assetUrl, type SmiskiCardItem } from '../data/cardContent';
 import { soundEngine } from '../audio/soundEngine';
 import { PolaroidCard } from './PolaroidCard';
-
-type AngleKey = 'front' | 'side' | 'back';
 
 interface FigureRevealStageProps {
   item: SmiskiCardItem;
@@ -12,22 +9,12 @@ interface FigureRevealStageProps {
   onOpenLightbox: (image: string, caption?: string) => void;
 }
 
-const ANGLES: Array<{ key: AngleKey; label: string }> = [
-  { key: 'front', label: 'Front' },
-  { key: 'side', label: '3/4' },
-  { key: 'back', label: 'Back' },
-];
-
 export function FigureRevealStage({
   item,
   isRevisit,
   onDone,
   onOpenLightbox,
 }: FigureRevealStageProps) {
-  const [angle, setAngle] = useState<AngleKey>('front');
-
-  const spriteSrc = item.sprites[angle];
-
   return (
     <div className="reveal-stage">
       {/* Smiski Title & Rare Secret Sparkle Badge */}
@@ -41,7 +28,7 @@ export function FigureRevealStage({
         <p className="reveal-header__sub">{item.subtitle}</p>
       </div>
 
-      {/* Main Focal Duo: Glowing Smiski Figurine + Tilted Polaroid Photo */}
+      {/* Main Focal Duo: Large Front-View Smiski Figurine + Tilted Polaroid Photo */}
       <div className="reveal-duo">
         <div className="reveal-smiski-col">
           <div
@@ -49,6 +36,7 @@ export function FigureRevealStage({
               item.isSecret ? 'reveal-smiski-frame--secret' : ''
             }`}
           >
+            <div className="reveal-smiski-halo" aria-hidden="true" />
             {item.isSecret && (
               <div className="secret-aura-stars" aria-hidden="true">
                 <span className="s-star s-star-1">✦</span>
@@ -57,31 +45,13 @@ export function FigureRevealStage({
               </div>
             )}
             <img
-              key={angle}
-              src={assetUrl(spriteSrc)}
-              alt={`${item.name} (${angle} view)`}
+              src={assetUrl(item.sprites.front)}
+              alt={item.name}
               className={`reveal-smiski-img ${
                 item.id === 'reindeer' ? 'reveal-smiski-img--wide' : ''
               }`}
               draggable={false}
             />
-          </div>
-
-          {/* Subtle turnaround viewer showcasing Front / 3/4 / Back from model sheet */}
-          <div className="angle-switcher" role="group" aria-label="Turn Smiski angle">
-            {ANGLES.map((a) => (
-              <button
-                key={a.key}
-                type="button"
-                className={`angle-btn ${angle === a.key ? 'angle-btn--active' : ''}`}
-                onClick={() => {
-                  soundEngine.playHoverTick();
-                  setAngle(a.key);
-                }}
-              >
-                {a.label}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -101,7 +71,7 @@ export function FigureRevealStage({
         </div>
       </div>
 
-      {/* Done! Button (matching wireframe) */}
+      {/* Done! Button */}
       <div className="reveal-footer">
         <button
           type="button"

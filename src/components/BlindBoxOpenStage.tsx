@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { assetUrl } from '../data/cardContent';
 import { soundEngine } from '../audio/soundEngine';
+import { HexBlindBoxModel } from './HexBlindBoxModel';
 
 interface BlindBoxOpenStageProps {
   onBagClicked: () => void;
@@ -19,6 +19,22 @@ export function BlindBoxOpenStage({ onBagClicked }: BlindBoxOpenStageProps) {
 
   const allFlapsOpen = openedFlaps >= 3;
 
+  const completeFlapOpen = () => {
+    if (dragStartY.current === null) return;
+    dragStartY.current = null;
+    setIsDragging(false);
+    setLiveDragProgress(0);
+
+    setOpenedFlaps((prev) => {
+      const next = Math.min(3, prev + 1);
+      soundEngine.playFlapOpen(next);
+      if (next === 3) {
+        window.setTimeout(() => soundEngine.playBagPeek(), 200);
+      }
+      return next;
+    });
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (allFlapsOpen || slidingAway) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -34,26 +50,9 @@ export function BlindBoxOpenStage({ onBagClicked }: BlindBoxOpenStageProps) {
     const progress = Math.max(0, Math.min(1, deltaUp / DRAG_THRESHOLD_PX));
     setLiveDragProgress(progress);
 
-    // Snap flap open immediately if dragged all the way up
-    if (progress >= 0.96) {
+    if (progress >= 0.95) {
       completeFlapOpen();
     }
-  };
-
-  const completeFlapOpen = () => {
-    if (dragStartY.current === null) return;
-    dragStartY.current = null;
-    setIsDragging(false);
-    setLiveDragProgress(0);
-
-    setOpenedFlaps((prev) => {
-      const next = Math.min(3, prev + 1);
-      soundEngine.playFlapOpen(next);
-      if (next === 3) {
-        window.setTimeout(() => soundEngine.playBagPeek(), 220);
-      }
-      return next;
-    });
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -62,10 +61,10 @@ export function BlindBoxOpenStage({ onBagClicked }: BlindBoxOpenStageProps) {
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
-        // ignore if already released
+        // already released
       }
     }
-    if (liveDragProgress >= 0.52) {
+    if (liveDragProgress >= 0.5) {
       completeFlapOpen();
     } else {
       dragStartY.current = null;
@@ -80,10 +79,9 @@ export function BlindBoxOpenStage({ onBagClicked }: BlindBoxOpenStageProps) {
     setSlidingAway(true);
     window.setTimeout(() => {
       onBagClicked();
-    }, 420);
+    }, 380);
   };
 
-  // Compute individual open ratios (0..1) for each of the 3 hexagonal top flaps
   const flap1 = openedFlaps >= 1 ? 1 : openedFlaps === 0 ? liveDragProgress : 0;
   const flap2 = openedFlaps >= 2 ? 1 : openedFlaps === 1 ? liveDragProgress : 0;
   const flap3 = openedFlaps >= 3 ? 1 : openedFlaps === 2 ? liveDragProgress : 0;
@@ -147,120 +145,13 @@ export function BlindBoxOpenStage({ onBagClicked }: BlindBoxOpenStageProps) {
           </svg>
         )}
 
-        {/* Animated 2.5D cardboard flaps emerging from top of closed box during drags 1..3 */}
-        {!allFlapsOpen && (
-          <div className="hex-box-flaps" aria-hidden="true">
-            {/* Dark hollow box interior peeks through as flaps lift */}
-            <div
-              className="hex-box-interior"
-              style={{ opacity: Math.min(1, flap1 * 0.85 + flap2 * 0.25) }}
-            />
-
-            {/* Flap 1: Top-Back wide hexagonal flap */}
-            <svg
-              className="hex-flap hex-flap--back"
-              viewBox="0 0 180 110"
-              style={{
-                opacity: flap1 > 0.02 ? 1 : 0,
-                transform: `translateY(${(1 - flap1) * 42}px) scaleY(${0.15 + flap1 * 0.85}) rotateX(${(1 - flap1) * 65}deg)`,
-              }}
-            >
-              <path
-                d="M 38 104 L 54 34 L 74 10 L 138 10 L 154 34 L 144 104 Z"
-                fill="#35945E"
-                stroke="#3B2618"
-                strokeWidth="6"
-                strokeLinejoin="round"
-              />
-              <line
-                x1="54"
-                y1="38"
-                x2="150"
-                y2="38"
-                stroke="#256E44"
-                strokeWidth="4"
-              />
-            </svg>
-
-            {/* Flap 2: Left angled cardboard flap */}
-            <svg
-              className="hex-flap hex-flap--left"
-              viewBox="0 0 130 120"
-              style={{
-                opacity: flap2 > 0.02 ? 1 : 0,
-                transform: `rotate(${(1 - flap2) * 58}deg) scale(${0.35 + flap2 * 0.65})`,
-              }}
-            >
-              <path
-                d="M 118 98 L 36 22 L 10 56 L 80 112 Z"
-                fill="#399D64"
-                stroke="#3B2618"
-                strokeWidth="6"
-                strokeLinejoin="round"
-              />
-            </svg>
-
-            {/* Flap 3: Right angled cardboard flap */}
-            <svg
-              className="hex-flap hex-flap--right"
-              viewBox="0 0 130 120"
-              style={{
-                opacity: flap3 > 0.02 ? 1 : 0,
-                transform: `rotate(${-(1 - flap3) * 58}deg) scale(${0.35 + flap3 * 0.65})`,
-              }}
-            >
-              <path
-                d="M 12 98 L 94 28 L 118 54 L 46 112 Z"
-                fill="#318C58"
-                stroke="#3B2618"
-                strokeWidth="6"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-        )}
-
-        {/* Style (a) Closed Hexagonal Box (visible during drags 1..3) */}
-        {!allFlapsOpen && (
-          <img
-            src={assetUrl('assets/props/blind-box-closed.png')}
-            alt="Closed Smiski hexagonal blind box"
-            className="hex-box-img hex-box-img--closed"
-            style={{
-              transform: isDragging
-                ? `translateY(${-liveDragProgress * 8}px) scale(${1 + liveDragProgress * 0.02})`
-                : undefined,
-            }}
-            draggable={false}
-          />
-        )}
-
-        {/* Style (d) All 3 Flaps Open + Bouncing Clickable Foil Bag Peeking Out */}
-        {allFlapsOpen && (
-          <div className="hex-box-open-scene">
-            <img
-              src={assetUrl('assets/props/blind-box-open.png')}
-              alt="Opened Smiski blind box with foil bag peeking out"
-              className="hex-box-img hex-box-img--open"
-              draggable={false}
-            />
-            <button
-              type="button"
-              className="peeking-bag-hotspot"
-              onClick={handleBagClick}
-              onMouseEnter={() => soundEngine.playHoverTick()}
-              aria-label="Pull out foil blind bag"
-            >
-              <img
-                src={assetUrl('assets/props/foil-bag-sealed.png')}
-                alt="Yellow and silver SMISKI foil blind bag peeking out"
-                className="peeking-bag-sprite"
-                draggable={false}
-              />
-              <span className="peeking-bag-pill">Click bag!</span>
-            </button>
-          </div>
-        )}
+        <HexBlindBoxModel
+          flap1={flap1}
+          flap2={flap2}
+          flap3={flap3}
+          bagReady={allFlapsOpen}
+          onClickBag={handleBagClick}
+        />
       </div>
 
       {!allFlapsOpen && (

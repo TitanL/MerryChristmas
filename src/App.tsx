@@ -208,7 +208,7 @@ export function App() {
           >
             <div className="unbox-prompt">
               <h1 className="unbox-prompt__title unbox-prompt__title--hero">
-                {scene === 'start' ? 'Click to begin' : 'Pick your next box'}
+                {scene === 'start' ? 'Gift delivered!!' : 'Pick your next box'}
               </h1>
               <p className="unbox-subhint">
                 {scene === 'start'
